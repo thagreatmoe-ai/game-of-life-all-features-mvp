@@ -1,0 +1,194 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8"/>
+<meta name="viewport" content="width=device-width, initial-scale=1"/>
+<link rel="manifest" href="manifest.webmanifest"/>
+<link rel="icon" href="icon-192.png"/>
+<link rel="apple-touch-icon" href="icon-192.png"/>
+<meta name="theme-color" content="#0e1222"/>
+<title>Game of Life — Mohammed (Auto+)</title>
+<link rel="stylesheet" href="style.css"/>
+</head>
+<body>
+<div class="container">
+  <div class="header">
+    <div class="hstack">
+      <img src="icon-192.png" width="40" height="40" style="border-radius:8px"/>
+      <div>
+        <div style="font-weight:700">Game of Life — Auto+</div>
+        <div class="small">Personal build for Mohammed</div>
+      </div>
+    </div>
+    <div class="stat">
+      <div id="charLevel">Lvl 1</div>
+      <div id="charXP">0 / 200 XP</div>
+      <div id="tokens">Tokens: 0</div>
+      <div id="streaks" class="badge">Streaks: 0d / 0w / 0m</div>
+    </div>
+  </div>
+
+  <div class="tabs">
+    <div class="tab active" data-tab="today">Today</div>
+    <div class="tab" data-tab="templates">Templates</div>
+    <div class="tab" data-tab="tasks">Tasks</div>
+    <div class="tab" data-tab="skills">Skills</div>
+    <div class="tab" data-tab="titles">Titles</div>
+    <div class="tab" data-tab="rewards">Rewards</div>
+    <div class="tab" data-tab="insights">Insights</div>
+    <div class="tab" data-tab="finalize">Finalize W/M</div>
+    <div class="tab" data-tab="backup">Backup</div>
+    <div class="tab" data-tab="settings">Settings</div>
+  </div>
+
+  <!-- TODAY -->
+  <section id="today" class="card vstack">
+    <div class="row" style="justify-content:space-between">
+      <div class="hstack" style="gap:8px">
+        <div style="font-weight:700">Today's Focus</div>
+        <span class="badge" id="todayDate"></span>
+      </div>
+      <div class="row">
+        <label class="small"><input type="checkbox" id="perfectDay"/> Perfect day?</label>
+        <label class="small"><input type="checkbox" id="protectStreak"/> Protect streak today (1×/month)</label>
+        <select id="sessionLen" class="input">
+          <option value="25">25m</option><option value="30">30m</option><option value="50">50m</option><option value="custom">Custom</option>
+        </select>
+        <input class="input" id="customSession" type="number" placeholder="min" style="width:80px;display:none"/>
+        <select id="chime" class="input">
+          <option value="beep">Beep</option><option value="bell">Bell</option><option value="ping">Ping</option>
+        </select>
+        <button class="button" id="startSessionBtn">Start session</button>
+        <span id="sessionTimer" class="badge"></span>
+        <button class="button" id="finalizeDayBtn">Finalize Day</button>
+      </div>
+    </div>
+    <div class="notice small">Tip: Sessions = micro-wins. Auto weekly/monthly finalize can be enabled in Settings.</div>
+    <div id="todayCards" class="grid cards"></div>
+  </section>
+
+  <!-- TEMPLATES -->
+  <section id="templates" class="card vstack" style="display:none">
+    <div style="font-weight:700">Templates</div>
+    <div class="row">
+      <button class="button" data-tpl="student">Add Student Routine</button>
+      <button class="button" data-tpl="business">Add Business Routine</button>
+      <button class="button" data-tpl="fitness">Add Fitness Routine</button>
+    </div>
+  </section>
+
+  <!-- TASKS -->
+  <section id="tasks" class="card vstack" style="display:none">
+    <div class="row">
+      <input class="input" id="tName" placeholder="Task name"/>
+      <select id="tSkill" class="input"></select>
+      <select id="tCadence" class="input">
+        <option value="daily">daily</option><option value="weekly">weekly</option>
+        <option value="monthly">monthly</option><option value="adhoc">ad-hoc</option>
+      </select>
+      <input class="input" id="tBase" type="number" placeholder="base points"/>
+      <label class="small"><input type="checkbox" id="tLevels"/> Has levels</label>
+      <label class="small"><input type="checkbox" id="tMandatory"/> Mandatory</label>
+      <button class="button" id="addTaskBtn">Add Task</button>
+    </div>
+    <div class="row">
+      <input type="file" id="csvTasks" accept=".csv" class="input"/>
+      <button class="button" id="importCsvBtn">Import CSV</button>
+    </div>
+    <hr/>
+    <div id="taskList" class="grid cards"></div>
+  </section>
+
+  <!-- SKILLS -->
+  <section id="skills" class="card vstack" style="display:none">
+    <div class="row">
+      <input class="input" id="sName" placeholder="Skill name"/>
+      <input class="input" id="sPerk" type="number" step="0.01" placeholder="Perk (0.05)"/>
+      <button class="button" id="addSkillBtn">Add Skill</button>
+    </div>
+    <hr/>
+    <div id="skillList" class="grid cards"></div>
+  </section>
+
+  <!-- TITLES -->
+  <section id="titles" class="card vstack" style="display:none">
+    <div class="row">
+      <input class="input" id="titleName" placeholder="Title"/>
+      <input class="input" id="titleBoost" type="number" step="0.01" placeholder="Boost (0.05)"/>
+      <button class="button" id="addTitleBtn">Add Title</button>
+    </div>
+    <hr/>
+    <div id="titleList" class="grid cards"></div>
+  </section>
+
+  <!-- REWARDS -->
+  <section id="rewards" class="card vstack" style="display:none">
+    <div class="row">
+      <input class="input" id="rewardName" placeholder="Reward name"/>
+      <input class="input" id="rewardCost" type="number" placeholder="Token cost"/>
+      <button class="button" id="addRewardBtn">Add Reward</button>
+    </div>
+    <hr/>
+    <div id="rewardList" class="grid cards"></div>
+  </section>
+
+  <!-- INSIGHTS -->
+  <section id="insights" class="card vstack" style="display:none">
+    <div id="insightsContent" class="vstack"></div>
+  </section>
+
+  <!-- FINALIZE WEEK/MONTH -->
+  <section id="finalize" class="card vstack" style="display:none">
+    <div style="font-weight:700">Weekly / Monthly Finalize</div>
+    <div class="row">
+      <button class="button" id="finalizeWeekBtn">Finalize Week</button>
+      <button class="button" id="finalizeMonthBtn">Finalize Month</button>
+    </div>
+    <div id="finalizeMsg" class="small"></div>
+  </section>
+
+  <!-- BACKUP -->
+  <section id="backup" class="card vstack" style="display:none">
+    <div class="row">
+      <button class="button" id="exportBtn">Export JSON</button>
+      <input type="file" id="importFile" accept="application/json"/>
+    </div>
+  </section>
+
+  <!-- SETTINGS -->
+  <section id="settings" class="card vstack" style="display:none">
+    <div class="row">
+      <label class="small">Streak +day <input class="input" id="streakDay" type="number" value="5"/></label>
+      <label class="small">Streak +week <input class="input" id="streakWeek" type="number" value="10"/></label>
+      <label class="small">Streak +month <input class="input" id="streakMonth" type="number" value="20"/></label>
+      <label class="small">Resistance/hr <input class="input" id="resistHr" type="number" step="0.01" value="0.15"/></label>
+      <label class="small">Routine Daily <input class="input" id="rDaily" type="number" step="0.01" value="0.2"/></label>
+      <label class="small">Routine Weekly <input class="input" id="rWeekly" type="number" step="0.01" value="0.5"/></label>
+      <label class="small">Routine Monthly <input class="input" id="rMonthly" type="number" step="0.01" value="1.0"/></label>
+    </div>
+    <div class="row">
+      <label class="small"><input type="checkbox" id="autoFinalizeWeek"/> Auto finalize weekly on load</label>
+      <label class="small"><input type="checkbox" id="autoFinalizeMonth"/> Auto finalize monthly on load</label>
+    </div>
+    <hr/>
+    <textarea id="lvlJson" class="input" style="width:100%;height:160px"></textarea>
+    <button class="button" id="saveLevels">Save Levels</button>
+  </section>
+
+  <footer>Made with ❤️ for Mohammed — Auto+ PWA. Offline on HTTPS. Per-task URL in Tasks to use with Siri Shortcuts.</footer>
+</div>
+
+<div id="recapModal" class="modal">
+  <div class="panel vstack">
+    <div class="hstack" style="justify-content:space-between">
+      <div style="font-weight:700">Daily Recap</div>
+      <button id="closeRecap" class="button">Close</button>
+    </div>
+    <div id="recapBody" class="vstack"></div>
+  </div>
+</div>
+
+<script src="app.js"></script>
+<script> if ('serviceWorker' in navigator){ navigator.serviceWorker.register('./sw.js').catch(()=>{}); } </script>
+</body>
+</html>
